@@ -333,27 +333,24 @@ export default function MemoryGamePage() {
 
   return (
     <div className="min-h-screen bg-[var(--g1-surface-low)] text-[var(--g1-ink)]">
-      <header className="relative border-b border-[var(--g1-surface-container)] bg-white">
+      <header className="border-b border-[var(--g1-surface-container)] bg-white">
         {/*
           Static game-provider badge: not tied to the admin-configurable
           BrandMark/logo settings below — this is a fixed image and a fixed
           orange, always the same regardless of what any tenant's branding
-          settings are set to. Anchored to the header's own centered
-          max-w-5xl column (via the wrapper below), not the raw browser
-          viewport, so it always sits at the corner of the actual page
-          content instead of drifting out toward the window edge on a
-          wide screen.
+          settings are set to. position: fixed pins it to the bottom-right
+          of the browser window itself (not any particular container), so
+          it stays put in that corner regardless of scrolling or where it
+          sits in the component tree.
         */}
-        <div className="pointer-events-none relative mx-auto max-w-5xl px-4 sm:px-6">
-          <img
-            src="/game-provider-logo.png"
-            alt="Game provided by E-Business Lab"
-            className="pointer-events-auto absolute right-4 -top-[18px] z-10 h-[100px] w-[100px] rounded-full border-2 bg-white object-cover shadow-[0_10px_28px_-6px_rgba(0,0,0,0.35)] sm:right-6"
-            style={{ borderColor: '#F1582D' }}
-          />
-        </div>
+        <img
+          src="/game-provider-logo.png"
+          alt="Game provided by E-Business Lab"
+          className="fixed bottom-4 right-4 z-50 h-[35px] w-[35px] rounded-full border-2 bg-white object-cover shadow-[0_10px_28px_-6px_rgba(0,0,0,0.35)]"
+          style={{ borderColor: '#F1582D' }}
+        />
 
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 pr-[108px] sm:px-6 sm:pr-[132px]">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
           <BrandMark />
           <span className="hidden text-xs text-[var(--g1-ink-muted)] sm:inline">
             Click the logo for admin access
