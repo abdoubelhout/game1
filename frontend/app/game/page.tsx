@@ -357,13 +357,16 @@ export default function MemoryGamePage() {
           screen shares the same single grid cell ([grid-area:stack] on
           each, grid-template-areas: "stack" on this wrapper), so they sit
           directly on top of one another instead of one after another in
-          normal document flow. That way, even if a screen's own exit
-          animation never resolves and framer leaves it mounted (invisible,
-          but still taking up space) longer than expected, it can only ever
-          sit underneath the current screen — it can never push the new
-          screen down the page the way plain block-flow stacking would.
+          normal document flow. In practice a screen's exit here doesn't
+          reliably finish (framer-motion can leave it mounted, invisible,
+          indefinitely), so each screen's `exit` also flips it to
+          `position: absolute` the instant it starts leaving — that pulls
+          it out of the grid's sizing calculation entirely, so a screen
+          stuck exiting can no longer add its own height to the page or
+          affect how tall this container is. Only whichever screen is
+          actually current stays in normal flow and sets the height.
         */}
-        <div className="grid w-full" style={{ gridTemplateAreas: '"stack"' }}>
+        <div className="relative grid w-full" style={{ gridTemplateAreas: '"stack"' }}>
         <AnimatePresence>
           {phase === 'won' ? (
             <motion.section
@@ -371,7 +374,7 @@ export default function MemoryGamePage() {
               style={{ gridArea: 'stack' }}
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.95, position: 'absolute', inset: 0 }}
               transition={{ type: 'spring', stiffness: 280, damping: 24 }}
               className="mx-auto max-w-2xl overflow-hidden rounded-[32px] bg-white shadow-[0_28px_80px_-24px_rgba(56,32,120,0.42)]"
             >
@@ -492,7 +495,7 @@ export default function MemoryGamePage() {
               style={{ gridArea: 'stack' }}
               initial={{ opacity: 0, scale: 0.92, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.95, position: 'absolute', inset: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 22 }}
               className="mx-auto max-w-xl overflow-hidden rounded-[32px] border border-[var(--g1-danger-bg)] bg-white shadow-[0_28px_70px_-24px_rgba(147,0,10,0.22)]"
             >
@@ -562,7 +565,7 @@ export default function MemoryGamePage() {
                     className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--g1-primary)] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[var(--g1-primary-deep)]"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    Try Again
+                    Play Again
                   </button>
                 </div>
               </div>
@@ -573,7 +576,7 @@ export default function MemoryGamePage() {
               style={{ gridArea: 'stack' }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, position: 'absolute', inset: 0 }}
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
