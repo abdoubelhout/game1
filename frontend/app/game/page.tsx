@@ -365,6 +365,14 @@ export default function MemoryGamePage() {
           stuck exiting can no longer add its own height to the page or
           affect how tall this container is. Only whichever screen is
           actually current stays in normal flow and sets the height.
+
+          Each exit also sets pointerEvents: 'none'. opacity: 0 alone
+          doesn't stop a click from landing on an element — so a stuck
+          exiting screen, still overlapping the same area at inset: 0,
+          was silently catching clicks meant for the button on the
+          screen now showing on top of it (e.g. "Play Again" appearing
+          to do nothing). Once invisible, a screen can no longer intercept
+          anything underneath or beside it either.
         */}
         <div className="relative grid w-full" style={{ gridTemplateAreas: '"stack"' }}>
         <AnimatePresence>
@@ -374,7 +382,7 @@ export default function MemoryGamePage() {
               style={{ gridArea: 'stack' }}
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, position: 'absolute', inset: 0 }}
+              exit={{ opacity: 0, scale: 0.95, position: 'absolute', inset: 0, pointerEvents: 'none' }}
               transition={{ type: 'spring', stiffness: 280, damping: 24 }}
               className="mx-auto max-w-2xl overflow-hidden rounded-[32px] bg-white shadow-[0_28px_80px_-24px_rgba(56,32,120,0.42)]"
             >
@@ -495,7 +503,7 @@ export default function MemoryGamePage() {
               style={{ gridArea: 'stack' }}
               initial={{ opacity: 0, scale: 0.92, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, position: 'absolute', inset: 0 }}
+              exit={{ opacity: 0, scale: 0.95, position: 'absolute', inset: 0, pointerEvents: 'none' }}
               transition={{ type: 'spring', stiffness: 260, damping: 22 }}
               className="mx-auto max-w-xl overflow-hidden rounded-[32px] border border-[var(--g1-danger-bg)] bg-white shadow-[0_28px_70px_-24px_rgba(147,0,10,0.22)]"
             >
@@ -576,7 +584,7 @@ export default function MemoryGamePage() {
               style={{ gridArea: 'stack' }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, position: 'absolute', inset: 0 }}
+              exit={{ opacity: 0, position: 'absolute', inset: 0, pointerEvents: 'none' }}
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
