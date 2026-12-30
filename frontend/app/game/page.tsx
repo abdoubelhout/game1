@@ -730,15 +730,23 @@ export default function MemoryGamePage() {
                               : undefined
                           }
                         >
-                          {useImageCardBack && (
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/35" />
+                          {/*
+                            An image card back shows only the image itself —
+                            no darkening overlay, no logo initial, no brand
+                            text on top of it. Those stay for the plain
+                            color-gradient card back, where they're the only
+                            thing giving it any identity.
+                          */}
+                          {!useImageCardBack && (
+                            <>
+                              <span className="relative font-display text-2xl sm:text-3xl">
+                                {(settings.logoText || 'V').charAt(0).toUpperCase()}
+                              </span>
+                              <span className="relative mt-1 hidden font-mono-g1 text-[10px] tracking-[0.16em] text-[var(--g1-accent-blue)] sm:block">
+                                {(settings.logoText || 'VEKTOR').toUpperCase()}
+                              </span>
+                            </>
                           )}
-                          <span className="relative font-display text-2xl sm:text-3xl">
-                            {(settings.logoText || 'V').charAt(0).toUpperCase()}
-                          </span>
-                          <span className="relative mt-1 hidden font-mono-g1 text-[10px] tracking-[0.16em] text-[var(--g1-accent-blue)] sm:block">
-                            {(settings.logoText || 'VEKTOR').toUpperCase()}
-                          </span>
                         </div>
 
                         <div
