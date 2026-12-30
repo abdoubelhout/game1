@@ -96,6 +96,7 @@ export default function MemoryGamePage() {
   const [attempts, setAttempts] = useState(0);
   const [mistakeFlash, setMistakeFlash] = useState(false);
   const [sessionSent, setSessionSent] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const hasShuffledRef = useRef(false);
   const lockBoardRef = useRef(false);
@@ -109,18 +110,33 @@ export default function MemoryGamePage() {
   const isUrgent = phase === 'playing' && timeLeft <= 10;
 
   const loadGame = useCallback(async () => {
-    const [settingsData, productsData] = await Promise.all([
-      api.get<typeof settings>('/settings'),
-      api.get<Product[]>('/products'),
-    ]);
-    const list = (productsData as Product[]) || [];
-    setProducts(list);
-    const s = settingsData as any;
-    setMemorizeSeconds(s?.memorizeSeconds ?? 10);
-    setRoundSeconds(s?.roundSeconds ?? 30);
-    setTimeLeft(s?.roundSeconds ?? 30);
-    setDeck(buildOrderedDeck(list));
-    setPhase('memorize');
+    setLoadError(null);
+    try {
+      const [settingsData, productsData] = await Promise.all([
+        api.get<typeof settings>('/settings'),
+        api.get<Product[]>('/products'),
+      ]);
+      const list = (productsData as Product[]) || [];
+      if (list.length < 2) {
+        setLoadError(
+          'There are fewer than 2 active products configured, so no pairs can be built. Add or activate products from the admin console.',
+        );
+        setPhase('loading');
+        return;
+      }
+      setProducts(list);
+      const s = settingsData as any;
+      setMemorizeSeconds(s?.memorizeSeconds ?? 10);
+      setRoundSeconds(s?.roundSeconds ?? 30);
+      setTimeLeft(s?.roundSeconds ?? 30);
+      setDeck(buildOrderedDeck(list));
+      setPhase('memorize');
+    } catch (err) {
+      setLoadError(
+        "Couldn't reach the game server. Make sure the backend is running and NEXT_PUBLIC_API_URL points at it, then try again.",
+      );
+      setPhase('loading');
+    }
   }, [settings]);
 
   useEffect(() => {
@@ -271,6 +287,21 @@ export default function MemoryGamePage() {
       }, 680);
     }
   };
+
+  if (loadError) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--g1-surface-low)] px-6 text-center text-[var(--g1-ink)]">
+        <p className="max-w-sm text-sm text-[var(--g1-danger)]">{loadError}</p>
+        <button
+          type="button"
+          onClick={loadGame}
+          className="rounded-full bg-[var(--g1-primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--g1-primary-deep)]"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   if (phase === 'loading' || !settings) {
     return (
