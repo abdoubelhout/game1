@@ -114,6 +114,7 @@ export default function MemoryGamePage() {
   const grid = GRID_OPTIONS[gridKey];
   const pairsNeeded = pairsFor(gridKey);
   const gapClass = grid.cols >= 6 ? 'gap-1.5 sm:gap-2' : grid.cols >= 5 ? 'gap-2 sm:gap-2.5' : 'gap-3 sm:gap-4';
+  const useImageCardBack = settings?.cardBackMode === 'image' && !!settings?.cardBackImageUrl;
 
   const matchesToWin = Math.min(settings?.matchesToWin || pairsNeeded, pairsNeeded);
   const totalPairs = pairsNeeded;
@@ -414,7 +415,7 @@ export default function MemoryGamePage() {
               </div>
 
               <div className="px-6 py-8 sm:px-8">
-                <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
                   <div className="rounded-2xl border border-[var(--g1-surface-container)] bg-[var(--g1-surface-low)] p-3.5">
                     <p className="font-mono-g1 text-[10px] uppercase tracking-[0.12em] text-[var(--g1-ink-muted)]">Matched</p>
                     <p className="mt-1 font-display text-2xl text-[var(--g1-ink)] tabular-nums">
@@ -424,6 +425,10 @@ export default function MemoryGamePage() {
                   <div className="rounded-2xl border border-[var(--g1-success)]/20 bg-[var(--g1-success-bg)] p-3.5">
                     <p className="font-mono-g1 text-[10px] uppercase tracking-[0.12em] text-[var(--g1-success-ink)]">Attempts</p>
                     <p className="mt-1 font-display text-2xl text-[var(--g1-success-ink)] tabular-nums">{attempts}</p>
+                  </div>
+                  <div className="rounded-2xl border border-[var(--g1-surface-container)] bg-[var(--g1-surface-low)] p-3.5">
+                    <p className="font-mono-g1 text-[10px] uppercase tracking-[0.12em] text-[var(--g1-ink-muted)]">Wrong Tries</p>
+                    <p className="mt-1 font-display text-2xl text-[var(--g1-ink)] tabular-nums">{wrongMatches}</p>
                   </div>
                   <div className="rounded-2xl border border-[var(--g1-surface-container)] bg-[var(--g1-surface-low)] p-3.5">
                     <p className="font-mono-g1 text-[10px] uppercase tracking-[0.12em] text-[var(--g1-ink-muted)]">Time Left</p>
@@ -655,11 +660,23 @@ export default function MemoryGamePage() {
                       <div
                         className={`preserve-3d relative h-full w-full transition-transform duration-500 ${isFaceUp ? 'rotate-y-180' : ''}`}
                       >
-                        <div className="backface-hidden card-back-gradient absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-white/25 text-white shadow-md sm:rounded-3xl">
-                          <span className="font-display text-2xl sm:text-3xl">
+                        <div
+                          className={`backface-hidden absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/25 text-white shadow-md sm:rounded-3xl ${
+                            useImageCardBack ? '' : 'card-back-gradient'
+                          }`}
+                          style={
+                            useImageCardBack
+                              ? { backgroundImage: `url(${api.fileUrl(settings.cardBackImageUrl)})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                              : undefined
+                          }
+                        >
+                          {useImageCardBack && (
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/35" />
+                          )}
+                          <span className="relative font-display text-2xl sm:text-3xl">
                             {(settings.logoText || 'V').charAt(0).toUpperCase()}
                           </span>
-                          <span className="mt-1 hidden font-mono-g1 text-[10px] tracking-[0.16em] text-[var(--g1-accent-blue)] sm:block">
+                          <span className="relative mt-1 hidden font-mono-g1 text-[10px] tracking-[0.16em] text-[var(--g1-accent-blue)] sm:block">
                             {(settings.logoText || 'VEKTOR').toUpperCase()}
                           </span>
                         </div>

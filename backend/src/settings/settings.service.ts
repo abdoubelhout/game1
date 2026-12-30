@@ -15,11 +15,14 @@ export interface SettingsRow {
   round_seconds: number;
   matches_to_win: number;
   grid_size: string;
+  card_back_mode: string;
+  card_back_image_url: string | null;
   updated_at: string;
 }
 
 // Keep in sync with frontend/lib/gridOptions.ts.
 export const ALLOWED_GRID_SIZES = ['3x4', '4x5', '5x6'] as const;
+export const ALLOWED_CARD_BACK_MODES = ['color', 'image'] as const;
 
 export interface SettingsInput {
   primaryColor?: string;
@@ -35,6 +38,8 @@ export interface SettingsInput {
   roundSeconds?: number;
   matchesToWin?: number;
   gridSize?: string;
+  cardBackMode?: string;
+  cardBackImageUrl?: string | null;
 }
 
 function toCamel(row: SettingsRow) {
@@ -52,6 +57,8 @@ function toCamel(row: SettingsRow) {
     roundSeconds: row.round_seconds,
     matchesToWin: row.matches_to_win,
     gridSize: row.grid_size,
+    cardBackMode: row.card_back_mode,
+    cardBackImageUrl: row.card_back_image_url,
     updatedAt: row.updated_at,
   };
 }
@@ -86,12 +93,17 @@ export class SettingsService {
       roundSeconds: 'round_seconds',
       matchesToWin: 'matches_to_win',
       gridSize: 'grid_size',
+      cardBackMode: 'card_back_mode',
+      cardBackImageUrl: 'card_back_image_url',
     };
 
     for (const key of Object.keys(map) as (keyof SettingsInput)[]) {
       if (input[key] !== undefined) {
         if (key === 'gridSize' && !ALLOWED_GRID_SIZES.includes(input.gridSize as any)) {
           continue; // ignore an unrecognised grid size instead of corrupting the row
+        }
+        if (key === 'cardBackMode' && !ALLOWED_CARD_BACK_MODES.includes(input.cardBackMode as any)) {
+          continue; // ignore an unrecognised card-back mode
         }
         fields.push(`${map[key]} = $${i}`);
         values.push(input[key]);

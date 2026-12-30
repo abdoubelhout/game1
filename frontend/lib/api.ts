@@ -86,6 +86,8 @@ export interface Settings {
   roundSeconds: number;
   matchesToWin: number;
   gridSize: string;
+  cardBackMode: string;
+  cardBackImageUrl: string | null;
   updatedAt: string;
 }
 

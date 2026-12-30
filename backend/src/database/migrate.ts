@@ -28,13 +28,17 @@ CREATE TABLE IF NOT EXISTS settings (
   round_seconds INTEGER NOT NULL DEFAULT 30,
   matches_to_win INTEGER NOT NULL DEFAULT 8,
   grid_size VARCHAR(8) NOT NULL DEFAULT '3x4',
+  card_back_mode VARCHAR(8) NOT NULL DEFAULT 'color',
+  card_back_image_url TEXT,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT settings_singleton CHECK (id = 1)
 );
 
 -- Added after the initial release — keeps older databases (created before
--- grid_size existed) up to date without wiping their data.
+-- these columns existed) up to date without wiping their data.
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS grid_size VARCHAR(8) NOT NULL DEFAULT '3x4';
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS card_back_mode VARCHAR(8) NOT NULL DEFAULT 'color';
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS card_back_image_url TEXT;
 
 CREATE TABLE IF NOT EXISTS products (
   id SERIAL PRIMARY KEY,
