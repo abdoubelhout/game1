@@ -8,7 +8,6 @@ import {
   Layers,
   RotateCcw,
   Sparkles,
-  Trophy,
   XCircle,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
@@ -446,7 +445,9 @@ export default function MemoryGamePage() {
                     }}
                     className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-white/30 bg-white/15 shadow-lg backdrop-blur-sm"
                   >
-                    <Trophy className="h-10 w-10 text-[var(--g1-accent-amber)]" />
+                    <span role="img" aria-label="Happy face" className="relative select-none text-[48px] leading-none drop-shadow-sm">
+                      😄
+                    </span>
                   </motion.div>
                 </div>
 
