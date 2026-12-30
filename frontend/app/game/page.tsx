@@ -207,6 +207,14 @@ export default function MemoryGamePage() {
     };
   }, []);
 
+  // Bring the win/lose screen into view: on a tall board the player is often
+  // scrolled down to see the cards, and the result screen replaces the board
+  // in place, so without this it renders above or below the visible area.
+  useEffect(() => {
+    if (phase !== 'won' && phase !== 'lost') return;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [phase]);
+
   // Report the finished round to the backend once, for the admin dashboard.
   useEffect(() => {
     if ((phase !== 'won' && phase !== 'lost') || sessionSent) return;
