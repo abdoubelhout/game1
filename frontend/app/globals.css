@@ -80,3 +80,25 @@
     transform: rotateY(180deg);
   }
 }
+
+/*
+  Plain CSS, not a framer-motion `animate`: an infinite-repeat framer
+  animation that's still running on an element when AnimatePresence starts
+  removing its parent can stop that removal from ever completing, leaving
+  the old screen stuck in the page (invisible, but still taking up space)
+  forever. A CSS animation carries on fine but is never tracked by
+  AnimatePresence, so it can't block anything from being removed.
+*/
+@keyframes urgent-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+.urgent-pulse {
+  animation: urgent-pulse 0.8s ease-in-out infinite;
+}

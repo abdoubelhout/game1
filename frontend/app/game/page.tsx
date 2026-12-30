@@ -365,6 +365,15 @@ export default function MemoryGamePage() {
               transition={{ type: 'spring', stiffness: 280, damping: 24 }}
               className="mx-auto max-w-2xl overflow-hidden rounded-[32px] bg-white shadow-[0_28px_80px_-24px_rgba(56,32,120,0.42)]"
             >
+              {/*
+                repeat: 40 below, not Infinity: this screen itself becomes
+                the exiting one when "Play Again" is clicked, and an
+                infinite-repeat animation still running at that moment can
+                stop AnimatePresence from ever finishing its removal (see
+                the note above the outer AnimatePresence). 40 reps runs for
+                well over a minute, long enough nobody will ever notice it
+                end, but it does end, so a later "Play Again" always works.
+              */}
               <div className="success-gradient relative overflow-hidden px-8 py-14 text-center text-white">
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   {CONFETTI_PIECES.map((piece) => (
@@ -378,7 +387,7 @@ export default function MemoryGamePage() {
                         scale: [0, 1.25, 1, 0.7],
                         rotate: [0, piece.rotate],
                       }}
-                      transition={{ duration: 1.9, delay: piece.delay, repeat: Infinity, repeatDelay: 1.2, ease: 'easeOut' }}
+                      transition={{ duration: 1.9, delay: piece.delay, repeat: 40, repeatDelay: 1.2, ease: 'easeOut' }}
                       style={{ backgroundColor: piece.color, width: piece.size, height: piece.size * 0.65 }}
                       className="absolute rounded-[3px] shadow-sm"
                     />
@@ -388,7 +397,7 @@ export default function MemoryGamePage() {
                 <div className="relative mx-auto flex h-24 w-24 items-center justify-center">
                   <motion.span
                     animate={{ scale: [1, 1.38, 1], opacity: [0.55, 0.1, 0.55] }}
-                    transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                    transition={{ duration: 2, repeat: 40, ease: 'easeInOut' }}
                     className="absolute inset-0 rounded-full bg-[var(--g1-accent-amber)]/35"
                   />
                   <motion.div
@@ -396,8 +405,8 @@ export default function MemoryGamePage() {
                     animate={{ scale: 1, rotate: [0, -8, 8, -4, 4, 0], y: [0, -6, 0] }}
                     transition={{
                       scale: { type: 'spring', stiffness: 320, damping: 16 },
-                      rotate: { duration: 1.6, repeat: Infinity, repeatDelay: 1.2 },
-                      y: { duration: 1.8, repeat: Infinity, ease: 'easeInOut' },
+                      rotate: { duration: 1.6, repeat: 40, repeatDelay: 1.2 },
+                      y: { duration: 1.8, repeat: 40, ease: 'easeInOut' },
                     }}
                     className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-white/30 bg-white/15 shadow-lg backdrop-blur-sm"
                   >
@@ -480,14 +489,14 @@ export default function MemoryGamePage() {
                 <div className="relative mx-auto flex h-32 w-32 items-center justify-center">
                   <motion.span
                     animate={{ scale: [1, 1.14, 1], opacity: [0.4, 0.15, 0.4] }}
-                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                    transition={{ duration: 2.2, repeat: 40, ease: 'easeInOut' }}
                     className="absolute inset-2 rounded-full bg-[var(--g1-accent-blue)]/60 blur-lg"
                   />
                   <motion.span
                     role="img"
                     aria-label="Crying face"
                     animate={{ y: [0, 6, 0, 4, 0], rotate: [-5, 5, -4, 4, 0], scale: [1, 1.05, 0.98, 1.03, 1] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                    transition={{ duration: 1.8, repeat: 40, ease: 'easeInOut' }}
                     className="relative select-none text-[84px] leading-none drop-shadow-sm"
                   >
                     😭
@@ -497,7 +506,7 @@ export default function MemoryGamePage() {
                       key={drop.id}
                       initial={{ x: drop.side, y: 4, opacity: 0, scale: 0.6 }}
                       animate={{ x: drop.side, y: [4, 28, 56], opacity: [0, 0.95, 0], scale: [0.6, 1.1, 0.7] }}
-                      transition={{ duration: drop.duration, delay: drop.delay, repeat: Infinity, ease: 'easeIn' }}
+                      transition={{ duration: drop.duration, delay: drop.delay, repeat: 40, ease: 'easeIn' }}
                       className="pointer-events-none absolute top-14 select-none text-lg"
                     >
                       💧
@@ -597,11 +606,9 @@ export default function MemoryGamePage() {
                   </div>
                 </motion.div>
 
-                <motion.div
-                  animate={isUrgent ? { scale: [1, 1.02, 1] } : { scale: 1 }}
-                  transition={{ duration: 0.8, repeat: isUrgent ? Infinity : 0 }}
+                <div
                   className={`flex items-center gap-3 rounded-2xl border p-4 transition-colors ${
-                    isUrgent ? 'border-[var(--g1-danger)]/50 bg-[var(--g1-danger-bg)]/40' : 'border-[var(--g1-surface-container)] bg-white'
+                    isUrgent ? 'urgent-pulse border-[var(--g1-danger)]/50 bg-[var(--g1-danger-bg)]/40' : 'border-[var(--g1-surface-container)] bg-white'
                   }`}
                 >
                   <span
@@ -623,7 +630,7 @@ export default function MemoryGamePage() {
                           : formatClock(timeLeft)}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               </div>
 
               <div className="mt-4 overflow-hidden rounded-full bg-[var(--g1-surface-container)] p-0.5">
