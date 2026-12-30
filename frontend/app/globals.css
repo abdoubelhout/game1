@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/*
+ * Default theme values. The ThemeProvider overwrites these same custom
+ * properties at runtime from the settings the admin saved, so every
+ * component that reads var(--g1-...) — on the game page AND inside the
+ * admin console — repaints together the moment colors are changed.
+ */
+:root {
+  --g1-primary: #6538d4;
+  --g1-primary-deep: #382078;
+  --g1-primary-container: #efe9ff;
+  --g1-surface-low: #f6f9ff;
+  --g1-surface-container: #eaf3ff;
+  --g1-danger: #ba1a1a;
+  --g1-ink: #171827;
+
+  /* Derived / supporting tones that stay fixed regardless of the brand
+     colors above — they are neutral enough to always look right. */
+  --g1-border-soft: #d5e0f0;
+  --g1-ink-muted: #6b6e7e;
+  --g1-ink-secondary: #777b8c;
+  --g1-danger-bg: #ffdad6;
+  --g1-danger-ink: #93000a;
+  --g1-success: #15803d;
+  --g1-success-bg: #dcfce7;
+  --g1-success-ink: #14532d;
+  --g1-accent-blue: #bbd7ff;
+  --g1-accent-amber: #fde68a;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: var(--g1-ink);
+    font-family: var(--font-instrument-sans), "Instrument Sans", system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-alatsi), "Alatsi", sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono-g1 {
+    font-family: var(--font-red-hat-mono), "Red Hat Mono", monospace;
+  }
+}
+
+@layer utilities {
+  .success-gradient {
+    background: linear-gradient(145deg, var(--g1-primary-deep) 0%, var(--g1-primary) 100%);
+  }
+
+  .card-back-gradient {
+    background: linear-gradient(135deg, var(--g1-primary-deep) 0%, var(--g1-primary) 100%);
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+}
