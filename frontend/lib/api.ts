@@ -85,6 +85,7 @@ export interface Settings {
   memorizeSeconds: number;
   roundSeconds: number;
   matchesToWin: number;
+  gridSize: string;
   updatedAt: string;
 }
 

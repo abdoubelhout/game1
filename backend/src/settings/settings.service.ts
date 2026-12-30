@@ -14,8 +14,12 @@ export interface SettingsRow {
   memorize_seconds: number;
   round_seconds: number;
   matches_to_win: number;
+  grid_size: string;
   updated_at: string;
 }
+
+// Keep in sync with frontend/lib/gridOptions.ts.
+export const ALLOWED_GRID_SIZES = ['3x4', '4x5', '5x6'] as const;
 
 export interface SettingsInput {
   primaryColor?: string;
@@ -30,6 +34,7 @@ export interface SettingsInput {
   memorizeSeconds?: number;
   roundSeconds?: number;
   matchesToWin?: number;
+  gridSize?: string;
 }
 
 function toCamel(row: SettingsRow) {
@@ -46,6 +51,7 @@ function toCamel(row: SettingsRow) {
     memorizeSeconds: row.memorize_seconds,
     roundSeconds: row.round_seconds,
     matchesToWin: row.matches_to_win,
+    gridSize: row.grid_size,
     updatedAt: row.updated_at,
   };
 }
@@ -79,10 +85,14 @@ export class SettingsService {
       memorizeSeconds: 'memorize_seconds',
       roundSeconds: 'round_seconds',
       matchesToWin: 'matches_to_win',
+      gridSize: 'grid_size',
     };
 
     for (const key of Object.keys(map) as (keyof SettingsInput)[]) {
       if (input[key] !== undefined) {
+        if (key === 'gridSize' && !ALLOWED_GRID_SIZES.includes(input.gridSize as any)) {
+          continue; // ignore an unrecognised grid size instead of corrupting the row
+        }
         fields.push(`${map[key]} = $${i}`);
         values.push(input[key]);
         i += 1;

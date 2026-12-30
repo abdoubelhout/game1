@@ -16,6 +16,7 @@ import { BrandMark } from '@/components/BrandMark';
 import { ProductMedia } from '@/components/ProductMedia';
 import { useTheme } from '@/components/ThemeProvider';
 import { api, Product } from '@/lib/api';
+import { GRID_OPTIONS, GridSizeKey, pairsFor, resolveGridSize } from '@/lib/gridOptions';
 
 const SHUFFLE_ANIMATION_MS = 1000;
 
@@ -57,12 +58,18 @@ const TEAR_DROPS = [
   { id: 'r2', side: 22, delay: 1.05, duration: 1.5 },
 ];
 
-function buildOrderedDeck(products: Product[]): DeckCard[] {
+// Builds exactly `pairsNeeded` pairs (the chosen board's full card count / 2).
+// When there are fewer active products than pairs needed, products are
+// reused — the deck just shows the same picture on more than one pair, which
+// still plays correctly since a match only ever compares two flipped cards.
+function buildOrderedDeck(products: Product[], pairsNeeded: number): DeckCard[] {
   const doubled: DeckCard[] = [];
-  products.forEach((p) => {
-    doubled.push({ uid: `${p.id}-a`, pairId: p.id, label: p.name, shortCode: p.sku, image: api.fileUrl(p.imageUrl), isFlipped: true, isMatched: false });
-    doubled.push({ uid: `${p.id}-b`, pairId: p.id, label: p.name, shortCode: p.sku, image: api.fileUrl(p.imageUrl), isFlipped: true, isMatched: false });
-  });
+  for (let slot = 0; slot < pairsNeeded; slot += 1) {
+    const p = products[slot % products.length];
+    const uidBase = `${p.id}-${slot}`;
+    doubled.push({ uid: `${uidBase}-a`, pairId: p.id, label: p.name, shortCode: p.sku, image: api.fileUrl(p.imageUrl), isFlipped: true, isMatched: false });
+    doubled.push({ uid: `${uidBase}-b`, pairId: p.id, label: p.name, shortCode: p.sku, image: api.fileUrl(p.imageUrl), isFlipped: true, isMatched: false });
+  }
   return doubled;
 }
 
@@ -103,8 +110,13 @@ export default function MemoryGamePage() {
   const mismatchTimerRef = useRef<number | null>(null);
   const phaseTimerRef = useRef<number | null>(null);
 
-  const matchesToWin = Math.min(settings?.matchesToWin || 8, products.length || 8);
-  const totalPairs = products.length;
+  const gridKey: GridSizeKey = resolveGridSize(settings?.gridSize);
+  const grid = GRID_OPTIONS[gridKey];
+  const pairsNeeded = pairsFor(gridKey);
+  const gapClass = grid.cols >= 6 ? 'gap-1.5 sm:gap-2' : grid.cols >= 5 ? 'gap-2 sm:gap-2.5' : 'gap-3 sm:gap-4';
+
+  const matchesToWin = Math.min(settings?.matchesToWin || pairsNeeded, pairsNeeded);
+  const totalPairs = pairsNeeded;
   const matchedPairs = deck.filter((card) => card.isMatched).length / 2;
   const timerPct = Math.max(0, Math.min(100, (timeLeft / roundSeconds) * 100));
   const isUrgent = phase === 'playing' && timeLeft <= 10;
@@ -129,7 +141,7 @@ export default function MemoryGamePage() {
       setMemorizeSeconds(s?.memorizeSeconds ?? 10);
       setRoundSeconds(s?.roundSeconds ?? 30);
       setTimeLeft(s?.roundSeconds ?? 30);
-      setDeck(buildOrderedDeck(list));
+      setDeck(buildOrderedDeck(list, pairsFor(resolveGridSize(s?.gridSize))));
       setPhase('memorize');
     } catch (err) {
       setLoadError(
@@ -225,7 +237,7 @@ export default function MemoryGamePage() {
     clearPendingTimers();
     hasShuffledRef.current = false;
     lockBoardRef.current = false;
-    setDeck(buildOrderedDeck(products));
+    setDeck(buildOrderedDeck(products, pairsNeeded));
     setMismatchedUids([]);
     setWrongMatches(0);
     setAttempts(0);
@@ -616,7 +628,10 @@ export default function MemoryGamePage() {
                 </div>
               )}
 
-              <div className="mt-6 grid grid-cols-4 gap-3 sm:gap-4">
+              <div
+                className={`mt-6 grid ${gapClass}`}
+                style={{ gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))` }}
+              >
                 {deck.map((card) => {
                   const isFaceUp = phase === 'memorize' || phase === 'shuffling' || card.isMatched || card.isFlipped;
                   const isMismatched = mismatchedUids.includes(card.uid);
