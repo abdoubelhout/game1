@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   CheckCircle2,
   Clock,
-  Gamepad2,
   Layers,
   RotateCcw,
   Sparkles,
@@ -586,17 +585,7 @@ export default function MemoryGamePage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, position: 'absolute', inset: 0, pointerEvents: 'none' }}
             >
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--g1-primary-container)] px-3 py-1 font-mono-g1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--g1-primary)]">
-                    <Gamepad2 className="h-3.5 w-3.5" />
-                    {roundSeconds}s Challenge
-                  </span>
-                  <h1 className="mt-2 font-display text-3xl text-[var(--g1-ink)] sm:text-4xl">
-                    Match {matchesToWin} {matchesToWin === 1 ? 'Pair' : 'Pairs'} to Win
-                  </h1>
-                </div>
-
+              <div className="flex flex-wrap items-center justify-end gap-4">
                 <button
                   type="button"
                   onClick={handleRestart}
@@ -629,8 +618,8 @@ export default function MemoryGamePage() {
                     <XCircle className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-[11px] text-[var(--g1-ink-muted)]">Wrong Tries</p>
-                    <p className="font-display text-xl text-[var(--g1-ink)] tabular-nums">{wrongMatches} (no limit)</p>
+                    <p className="text-[11px] text-[var(--g1-ink-muted)]">Number of tries</p>
+                    <p className="font-display text-xl text-[var(--g1-ink)] tabular-nums">{attempts}</p>
                   </div>
                 </motion.div>
 
