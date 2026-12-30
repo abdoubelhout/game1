@@ -349,16 +349,26 @@ export default function MemoryGamePage() {
           infinite-repeat animation (the "under 10 seconds" pulse) at the
           exact moment it's replaced by the win/lose screen. mode="wait"
           holds the incoming screen back until the outgoing one's exit
-          animation fully resolves, and an element with repeat: Infinity
-          never reports an exit, so the win/lose screen would never mount
-          and the page would stay frozen on the old, invisible screen.
-          The default (simultaneous) mode crossfades them instead, so a
-          win/loss always makes it to the screen regardless of timing.
+          animation fully resolves, so a stuck exit would hold the win/lose
+          screen back forever. Default (simultaneous) mode lets the new
+          screen mount right away regardless.
+
+          The grid-stack below is a second, independent safety net: every
+          screen shares the same single grid cell ([grid-area:stack] on
+          each, grid-template-areas: "stack" on this wrapper), so they sit
+          directly on top of one another instead of one after another in
+          normal document flow. That way, even if a screen's own exit
+          animation never resolves and framer leaves it mounted (invisible,
+          but still taking up space) longer than expected, it can only ever
+          sit underneath the current screen — it can never push the new
+          screen down the page the way plain block-flow stacking would.
         */}
+        <div className="grid w-full" style={{ gridTemplateAreas: '"stack"' }}>
         <AnimatePresence>
           {phase === 'won' ? (
             <motion.section
               key="won-screen"
+              style={{ gridArea: 'stack' }}
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
@@ -479,6 +489,7 @@ export default function MemoryGamePage() {
           ) : phase === 'lost' ? (
             <motion.section
               key="lost-screen"
+              style={{ gridArea: 'stack' }}
               initial={{ opacity: 0, scale: 0.92, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
@@ -557,7 +568,13 @@ export default function MemoryGamePage() {
               </div>
             </motion.section>
           ) : (
-            <motion.section key="playing-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.section
+              key="playing-screen"
+              style={{ gridArea: 'stack' }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--g1-primary-container)] px-3 py-1 font-mono-g1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--g1-primary)]">
@@ -736,6 +753,7 @@ export default function MemoryGamePage() {
             </motion.section>
           )}
         </AnimatePresence>
+        </div>
       </main>
     </div>
   );
