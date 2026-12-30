@@ -336,7 +336,18 @@ export default function MemoryGamePage() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        <AnimatePresence mode="wait">
+        {/*
+          Not mode="wait": the playing screen can have an in-progress
+          infinite-repeat animation (the "under 10 seconds" pulse) at the
+          exact moment it's replaced by the win/lose screen. mode="wait"
+          holds the incoming screen back until the outgoing one's exit
+          animation fully resolves, and an element with repeat: Infinity
+          never reports an exit, so the win/lose screen would never mount
+          and the page would stay frozen on the old, invisible screen.
+          The default (simultaneous) mode crossfades them instead, so a
+          win/loss always makes it to the screen regardless of timing.
+        */}
+        <AnimatePresence>
           {phase === 'won' ? (
             <motion.section
               key="won-screen"
